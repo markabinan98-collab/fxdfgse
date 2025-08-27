@@ -1,0 +1,225 @@
+-- Place this LocalScript inside StarterGui
+
+local player = game.Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+-- === FUNCTION TO CREATE 3D BACKGROUND THAT FULLY HIDES GAME ===
+local function create3DBackground(parent)
+	-- Solid black cover (blocks the whole game world)
+	local solidCover = Instance.new("Frame")
+	solidCover.Size = UDim2.new(1,0,1,0)
+	solidCover.BackgroundColor3 = Color3.fromRGB(0,0,0)
+	solidCover.BackgroundTransparency = 0
+	solidCover.ZIndex = -1
+	solidCover.Parent = parent
+
+	-- Gradient shading overlay
+	local background = Instance.new("Frame")
+	background.Size = UDim2.new(1,0,1,0)
+	background.BackgroundColor3 = Color3.fromRGB(0,0,0)
+	background.BackgroundTransparency = 0
+	background.Parent = parent
+
+	-- Gradient effect
+	local gradient = Instance.new("UIGradient")
+	gradient.Color = ColorSequence.new{
+		ColorSequenceKeypoint.new(0, Color3.fromRGB(25,25,25)),
+		ColorSequenceKeypoint.new(0.5, Color3.fromRGB(0,0,0)),
+		ColorSequenceKeypoint.new(1, Color3.fromRGB(15,15,15))
+	}
+	gradient.Rotation = 270
+	gradient.Parent = background
+
+	-- Inner shadow
+	local shadow = Instance.new("Frame")
+	shadow.Size = UDim2.new(1,0,1,0)
+	shadow.BackgroundTransparency = 1
+	shadow.ZIndex = 2
+	shadow.Parent = background
+
+	local shadowGradient = Instance.new("UIGradient")
+	shadowGradient.Color = ColorSequence.new{
+		ColorSequenceKeypoint.new(0, Color3.fromRGB(0,0,0)),
+		ColorSequenceKeypoint.new(0.5, Color3.fromRGB(255,255,255)),
+		ColorSequenceKeypoint.new(1, Color3.fromRGB(0,0,0))
+	}
+	shadowGradient.Transparency = NumberSequence.new{
+		NumberSequenceKeypoint.new(0, 0.85),
+		NumberSequenceKeypoint.new(0.5, 1),
+		NumberSequenceKeypoint.new(1, 0.85)
+	}
+	shadowGradient.Rotation = 0
+	shadowGradient.Parent = shadow
+
+	-- Shine overlay
+	local shine = Instance.new("Frame")
+	shine.Size = UDim2.new(1.2,0,1.2,0)
+	shine.Position = UDim2.new(-0.1,0,-0.1,0)
+	shine.BackgroundTransparency = 1
+	shine.ZIndex = 3
+	shine.Parent = background
+
+	local shineGradient = Instance.new("UIGradient")
+	shineGradient.Color = ColorSequence.new{
+		ColorSequenceKeypoint.new(0, Color3.fromRGB(30,30,30)),
+		ColorSequenceKeypoint.new(0.5, Color3.fromRGB(80,80,80)),
+		ColorSequenceKeypoint.new(1, Color3.fromRGB(30,30,30))
+	}
+	shineGradient.Transparency = NumberSequence.new{
+		NumberSequenceKeypoint.new(0, 0.95),
+		NumberSequenceKeypoint.new(0.5, 0.8),
+		NumberSequenceKeypoint.new(1, 0.95)
+	}
+	shineGradient.Rotation = 45
+	shineGradient.Parent = shine
+
+	-- Animate shine rotation
+	task.spawn(function()
+		while background.Parent do
+			for i = 0,360,1 do
+				shineGradient.Rotation = i
+				task.wait(0.05)
+			end
+		end
+	end)
+
+	return background
+end
+
+-- === INTRO SCREEN ===
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "IntroScreen"
+screenGui.IgnoreGuiInset = true
+screenGui.ResetOnSpawn = false
+screenGui.Parent = playerGui
+
+local background = create3DBackground(screenGui)
+
+-- Instruction text
+local instructionText = Instance.new("TextLabel")
+instructionText.Size = UDim2.new(1,0,0.35,0)
+instructionText.Position = UDim2.new(0,0,0.18,0)
+instructionText.Text = "GO TO DELTA SETTINGS AND TURN OFF\nTHE 3 SETTINGS AND CLICK DONE.\n\n- Anti Scam\n- Verify Teleports\n- Anti AFK"
+instructionText.Font = Enum.Font.FredokaOne
+instructionText.TextSize = 30
+instructionText.TextColor3 = Color3.fromRGB(255,255,255)
+instructionText.BackgroundTransparency = 1
+instructionText.TextWrapped = true
+instructionText.Parent = background
+
+-- Done button
+local doneButton = Instance.new("TextButton")
+doneButton.Size = UDim2.new(0.3,0,0.1,0)
+doneButton.Position = UDim2.new(0.35,0,0.6,0)
+doneButton.Text = "DONE"
+doneButton.Font = Enum.Font.FredokaOne
+doneButton.TextSize = 32
+doneButton.TextColor3 = Color3.fromRGB(255,255,255)
+doneButton.BackgroundColor3 = Color3.fromRGB(0,200,0)
+doneButton.Parent = background
+Instance.new("UICorner", doneButton)
+
+-- === LOADING SCREEN FUNCTION ===
+local function startLoading()
+	screenGui:Destroy()
+
+	local loadingGui = Instance.new("ScreenGui")
+	loadingGui.Name = "LoadingScreen"
+	loadingGui.IgnoreGuiInset = true
+	loadingGui.ResetOnSpawn = false
+	loadingGui.Parent = playerGui
+
+	local bg = create3DBackground(loadingGui)
+
+	-- Title
+	local title = Instance.new("TextLabel")
+	title.Size = UDim2.new(1,0,0.2,0)
+	title.Position = UDim2.new(0,0,0.15,0)
+	title.Text = "Dark Spawner Version 11 (NOT VISUAL)"
+	title.Font = Enum.Font.FredokaOne
+	title.TextSize = 48
+	title.TextColor3 = Color3.fromRGB(255,255,255)
+	title.BackgroundTransparency = 1
+	title.Parent = bg
+
+	-- Loading text
+	local loadingText = Instance.new("TextLabel")
+	loadingText.Size = UDim2.new(1,0,0.1,0)
+	loadingText.Position = UDim2.new(0,0,0.4,0)
+	loadingText.Text = "Loading"
+	loadingText.Font = Enum.Font.FredokaOne
+	loadingText.TextSize = 32
+	loadingText.TextColor3 = Color3.fromRGB(255,255,255)
+	loadingText.BackgroundTransparency = 1
+	loadingText.Parent = bg
+
+	-- Progress bar container
+	local barFrame = Instance.new("Frame")
+	barFrame.Size = UDim2.new(0.6,0,0.05,0)
+	barFrame.Position = UDim2.new(0.2,0,0.55,0)
+	barFrame.BackgroundColor3 = Color3.fromRGB(80,80,80)
+	barFrame.BorderSizePixel = 0
+	barFrame.Parent = bg
+	Instance.new("UICorner", barFrame).CornerRadius = UDim.new(0,8)
+
+	local barFill = Instance.new("Frame")
+	barFill.Size = UDim2.new(0,0,1,0)
+	barFill.BackgroundColor3 = Color3.fromRGB(0,200,0)
+	barFill.BorderSizePixel = 0
+	barFill.Parent = barFrame
+	Instance.new("UICorner", barFill).CornerRadius = UDim.new(0,8)
+
+	-- Percentage label
+	local percentLabel = Instance.new("TextLabel")
+	percentLabel.Size = UDim2.new(1,0,0.1,0)
+	percentLabel.Position = UDim2.new(0,0,0.65,0)
+	percentLabel.Text = "0%"
+	percentLabel.Font = Enum.Font.FredokaOne
+	percentLabel.TextSize = 28
+	percentLabel.TextColor3 = Color3.fromRGB(255,255,255)
+	percentLabel.BackgroundTransparency = 1
+	percentLabel.Parent = bg
+
+	-- Animate loading
+	task.spawn(function()
+		local dotCount = 0
+		local totalSteps = 180 -- 3 minutes
+
+		for i = 1,totalSteps do
+			-- Animate dots
+			dotCount = (dotCount % 3) + 1
+			loadingText.Text = "Loading" .. string.rep(".", dotCount)
+
+			-- Animate progress bar
+			barFill:TweenSize(
+				UDim2.new(i/totalSteps,0,1,0),
+				Enum.EasingDirection.Out,
+				Enum.EasingStyle.Linear,
+				1,
+				true
+			)
+
+			-- Update percentage
+			local percent = math.floor((i/totalSteps)*100)
+			percentLabel.Text = percent .. "%"
+
+			task.wait(1)
+		end
+
+		-- Fade out
+		for t = 1,30 do
+			bg.BackgroundTransparency = t/30
+			title.TextTransparency = t/30
+			loadingText.TextTransparency = t/30
+			percentLabel.TextTransparency = t/30
+			barFrame.BackgroundTransparency = t/30
+			barFill.BackgroundTransparency = t/30
+			task.wait(0.05)
+		end
+
+		loadingGui:Destroy()
+	end)
+end
+
+-- Button click starts loading
+doneButton.MouseButton1Click:Connect(startLoading)
